@@ -1,0 +1,28 @@
+# 编译输出目录
+build/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C/C++ 及嵌入式编译产物
+*.o
+*.d
+*.obj
+*.exe
+*.out
+*.elf
+*.axf
+*.bin
+*.hex
+*.map
+*.lst
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
