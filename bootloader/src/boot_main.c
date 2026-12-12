@@ -21,6 +21,8 @@ extern void     uart1_init_115200(void);
 extern bool     uart1_pop_byte(uint8_t *out_byte);
 extern int      uart1_send_blocking(void *ctx, const uint8_t *data, size_t len);
 extern bool     boot_jump_to_app(uint32_t app_base_addr);
+extern void     stm32_pvd_init(void);
+extern bool     stm32_supply_ok(void *ctx);
 
 static volatile uint32_t s_tick_ms = 0u;
 
@@ -62,6 +64,7 @@ int main(void) {
     stm32_reset_reason_latch();
     systick_init_1ms();
     uart1_init_115200();
+    stm32_pvd_init();
     w25q64_hw_init();
 
     volatile uint32_t jedec = w25q64_read_jedec_id();
@@ -83,6 +86,7 @@ int main(void) {
         .iwdg_feed      = stm32_iwdg_feed,
         .was_iwdg_reset = stm32_was_iwdg_reset,
         .log_msg        = NULL,
+        .supply_ok      = stm32_supply_ok,
     };
 
     boot_fsm_t fsm;
@@ -95,8 +99,18 @@ int main(void) {
     uint32_t wait_deadline = s_tick_ms + 1500u;
     bool stay_in_iap = (action == BOOT_ACTION_STAY_IN_BOOT || action == BOOT_ACTION_FATAL_NO_IMAGE);
 
+    uint32_t next_retry = s_tick_ms + 1000u;
+
     /* 上电等待 1.5s，收到有效帧则停留在 Bootloader 完成升级 */
     while (stay_in_iap || (int32_t)(wait_deadline - s_tick_ms) > 0) {
+        /* 因供电不足推迟的搬运/回滚：每秒重试一次，电压恢复后从中断的那一步继续 */
+        if (fsm.deferred_low_supply && (int32_t)(s_tick_ms - next_retry) >= 0) {
+            next_retry = s_tick_ms + 1000u;
+            action = boot_fsm_boot_recovery(&fsm);
+            if (action == BOOT_ACTION_JUMP_APP || action == BOOT_ACTION_JUMP_APP_TRIAL) {
+                break;
+            }
+        }
         uint8_t ch;
         if (uart1_pop_byte(&ch)) {
             iap_frame_t frame;

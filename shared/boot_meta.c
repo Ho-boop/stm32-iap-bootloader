@@ -32,6 +32,7 @@ void boot_meta_init_default(boot_meta_t *meta, uint32_t active_ver, uint32_t act
     meta->active_version = active_ver;
     meta->active_size    = active_size;
     meta->active_crc32   = active_crc;
+    meta->staging_prefix_crc = crc32_init();
     meta->commit_magic   = BOOT_META_COMMIT_MAGIC;
     meta->crc32          = calc_meta_crc(meta);
 }

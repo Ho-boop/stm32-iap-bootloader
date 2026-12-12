@@ -29,6 +29,8 @@ typedef struct {
     uint32_t staging_size;
     uint32_t staging_crc32;
     uint32_t staging_rx_offset;  /* 已落盘的字节偏移，供断点续传使用 */
+    uint32_t staging_prefix_crc; /* [0, staging_rx_offset) 的 CRC32 中间值；续传前重新读回比对，
+                                    防止断电/存放期间暂存区数据变化后被当作“已下载”继续用 */
 
     uint32_t backup_valid;
     uint32_t backup_version;

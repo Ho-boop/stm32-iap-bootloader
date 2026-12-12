@@ -10,12 +10,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "host_tool"))
 
 from iap_uploader import IAPUploader, SubprocessPipeTransport  # noqa: E402
+from make_image import make_image  # noqa: E402
 
 
 def make_demo_firmware(size: int = 14500) -> bytes:
     hdr = struct.pack("<II", 0x20005000, 0x08004101)
-    body = bytes(((i * 37 + 13) & 0xFF) for i in range(size - 8))
-    return hdr + body
+    body = bytes(((i * 37 + 13) & 0xFF) for i in range(size - 8 - 32))
+    return make_image(hdr + body, version=0x00020000)
 
 
 def run_session(bridge_exe: str, flash_file: str, fw: bytes, interrupt_at: int):

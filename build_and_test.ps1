@@ -8,6 +8,7 @@ try {
         "shared/crc32.c",
         "shared/boot_meta.c",
         "shared/iap_protocol.c",
+        "shared/fw_image.c",
         "bootloader/src/boot_fsm.c"
     )
     $Includes = @("-Ishared", "-Ibootloader/inc")
@@ -39,6 +40,7 @@ try {
             "shared/crc32.c",
             "shared/boot_meta.c",
             "shared/iap_protocol.c",
+            "shared/fw_image.c",
             "bootloader/src/boot_fsm.c",
             "bootloader/src/startup_stm32f103.c",
             "bootloader/src/jump.c",
@@ -46,6 +48,7 @@ try {
             "bootloader/src/internal_flash_stm32.c",
             "bootloader/src/iwdg_stm32.c",
             "bootloader/src/uart_ringbuf.c",
+            "bootloader/src/pvd_stm32.c",
             "bootloader/src/boot_main.c"
         )
         $BootObjs = @()

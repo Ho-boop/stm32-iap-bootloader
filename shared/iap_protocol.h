@@ -37,7 +37,10 @@ typedef enum {
     IAP_ERR_BAD_OFFSET      = 0x05u,
     IAP_ERR_FLASH_FAIL      = 0x06u,
     IAP_ERR_IMAGE_CRC_FAIL  = 0x07u,
-    IAP_ERR_UNSUPPORTED_CMD = 0x08u
+    IAP_ERR_UNSUPPORTED_CMD = 0x08u,
+    IAP_ERR_VERIFY_FAIL     = 0x09u,  /* 写入外部 Flash 后读回不一致，已回退到上个检查点 */
+    IAP_ERR_IMAGE_INVALID   = 0x0Au,  /* 镜像尾部描述块不合法（截断 / 错板 / 链接地址 / 版本） */
+    IAP_ERR_LOW_VOLTAGE     = 0x0Bu   /* 供电低于 PVD 阈值，推迟擦写内部 Flash */
 } iap_err_t;
 
 typedef struct {
